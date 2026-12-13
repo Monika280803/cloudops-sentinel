@@ -3,7 +3,18 @@
 ### AWS Infrastructure Management & Incident Tracking Platform
 
 CloudOps Sentinel is a Python Flask-based web application that monitors AWS EC2 infrastructure, tracks CPU utilization using Amazon CloudWatch, and manages infrastructure incidents through an interactive dashboard.
+## Project Screenshots
 
+### Infrastructure Monitoring
+![Dashboard](dashboard.png)
+
+### Incident Management
+![Incident Management](incident%20management.png)
+
+### Activity History
+![Activity History](activity%20history.png)
+
+---
 ## Project Overview
 
 CloudOps Sentinel helps monitor AWS infrastructure and manage operational incidents from a centralized dashboard.
