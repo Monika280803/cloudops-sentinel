@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudOps Sentinel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>CloudOps Sentinel</h1>
+    <p>AWS Infrastructure Management & Incident Tracking Platform</p>
+
+    <hr>
+
+    <h2>Infrastructure Overview</h2>
+    {% if aws_available %}
+    <p class="aws-status-connected">AWS Connection: Connected</p>
+{% else %}
+    <p class="aws-status-error">AWS Connection: Unavailable</p>
+{% endif %}
+
+    <div class="metrics-container">
+
+        <div class="metric-card">
+    <h3>Total EC2 Instances</h3>
+    <p id="total-instances">
+        {% if aws_available %}
+            {{ total_instances }}
+        {% else %}
+            N/A
+        {% endif %}
+    </p>
+</div>
+
+        <div class="metric-card">
+    <h3>Running Instances</h3>
+    <p id="running-instances">
+        {% if aws_available %}
+            {{ running_instances }}
+        {% else %}
+            N/A
+        {% endif %}
+    </p>
+</div>
+
+        <div class="metric-card">
+            <h3>Active Incidents</h3>
+            <p id="active-incidents">{{ active_incidents }}</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h2>EC2 Instance Monitoring</h2>
+
+    <table border="1" cellpadding="10">
+        <thead>
+            <tr>
+                <th>Instance ID</th>
+                <th>Instance Name</th>
+                <th>State</th>
+                <th>CPU Usage</th>
+                <th>CPU Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+    {% for instance in ec2_monitoring %}
+    <tr>
+        <td>{{ instance.instance_id }}</td>
+        <td>{{ instance.name }}</td>
+        <td>
+    {% if instance.state == "running" %}
+        <span class="status-normal">Running</span>
+    {% elif instance.state == "stopped" %}
+        <span class="status-no-data">Stopped</span>
+    {% elif instance.state == "pending" %}
+        <span class="status-pending">Pending</span>
+    {% elif instance.state == "stopping" %}
+        <span class="status-pending">Stopping</span>
+    {% elif instance.state == "terminated" %}
+        <span class="status-high">Terminated</span>
+    {% else %}
+        {{ instance.state }}
+    {% endif %}
+</td>
+        <td>
+            {% if instance.cpu_utilization is not none %}
+                {{ instance.cpu_utilization }}%
+            {% else %}
+                No data available
+            {% endif %}
+        </td>
+        <td>
+    {% if instance.cpu_status == "High CPU" %}
+        <span class="status-high">High CPU</span>
+    {% elif instance.cpu_status == "Normal" %}
+        <span class="status-normal">Normal</span>
+    {% else %}
+        <span class="status-no-data">No data available</span>
+    {% endif %}
+</td>
+    </tr>
+    {% else %}
+<tr>
+    <td colspan="5">
+        {% if aws_available %}
+            No EC2 instances found
+        {% else %}
+            AWS data unavailable
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+    </table>
+
+    <hr>
+
+    <h2>Incident Management</h2>
+
+    <form action="/add-incident" method="POST" class="incident-create-form">
+
+        <h3>Report a New Incident</h3>
+
+        <label>Incident Description:</label>
+
+        <input
+            type="text"
+            name="description"
+            placeholder="Enter incident description"
+            required
+        >
+
+        <br><br>
+
+        <label>Severity:</label>
+
+        <select name="severity" required>
+            <option value="">Select Severity</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Create Incident</button>
+
+    </form>
+
+    <h2>Incident Records</h2>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>Incident ID</th>
+                <th>Description</th>
+                <th>Severity</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="incident-table">
+
+            {% for incident in incidents %}
+
+            <tr>
+                <td>{{ incident.id }}</td>
+                <td>{{ incident.description }}</td>
+                <td>{{ incident.severity }}</td>
+
+                <td>
+                    <form action="/update-incident/{{ incident.id }}" method="POST" class="incident-update-form">
+
+                        <select name="status" class="incident-status">
+
+                            <option value="Open" {% if incident.status == "Open" %}selected{% endif %}>
+                                Open
+                            </option>
+
+                            <option value="Acknowledged" {% if incident.status == "Acknowledged" %}selected{% endif %}>
+                                Acknowledged
+                            </option>
+
+                            <option value="Resolved" {% if incident.status == "Resolved" %}selected{% endif %}>
+                                Resolved
+                            </option>
+
+                        </select>
+
+                        <button type="submit">Update</button>
+
+                    </form>
+                </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="4">No incidents found.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+    <section class="activity-section">
+    <h2>Activity History</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Activity ID</th>
+                <th>Activity Description</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for activity in activities %}
+            <tr>
+                <td>{{ activity.id }}</td>
+                <td>{{ activity.activity }}</td>
+                <td>{{ activity.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No activities recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+</body>
+</html>
