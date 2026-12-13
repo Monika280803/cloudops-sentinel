@@ -147,5 +147,9 @@ Bannari Amman Institute of Technology
 GitHub: https://github.com/Monika280803
 
 ---
+## Project Blog
 
+I shared the development process, AWS integration, project features, challenges, and learning experience in my DEV Community article.
+
+**Read the blog:** [Building CloudOps Sentinel – DEV Community](https://dev.to/monika_senthilkumar/building-cloudops-sentinel-an-aws-infrastructure-monitoring-and-incident-management-platform-3cjo)
 *CloudOps Sentinel – Simplifying AWS Infrastructure Monitoring and Incident Management.*
